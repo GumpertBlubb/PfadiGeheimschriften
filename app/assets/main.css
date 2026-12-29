@@ -1,0 +1,35 @@
+:root { color-scheme: light; --ink: #1f2a24; --line: #7c8a80; --accent: #1f6b45; --paper: #fff8c9; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3f5f1; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { margin: 0 0 1rem; font-size: 1.75rem; }
+.heading { display: block; margin: 1.25rem 0 .4rem; font-size: 1rem; font-weight: 600; }
+.photo { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #c9d1ca; }
+.photo .heading { margin-top: 0; }
+fieldset { margin: 0; padding: 0; border: 0; }
+fieldset + fieldset { margin-top: .75rem; }
+legend { padding: 0; margin-bottom: .4rem; font-weight: 600; }
+.ciphers label { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem; margin-right: 1.25rem; }
+.keys { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .75rem; }
+.keys > div { flex: 1 1 14rem; }
+.keys label { display: block; }
+.keys input, textarea { width: 100%; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+textarea { display: block; resize: vertical; }
+input[aria-invalid="true"] { border-color: #a4262c; }
+.error { min-height: 1.5em; margin: 0; color: #a4262c; font-size: .875rem; }
+.options { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: .75rem; }
+.options label { display: inline-flex; align-items: center; gap: .5rem; }
+.result { min-height: 9rem; padding: .75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.plain { font-family: Consolas, 'Courier New', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+input { accent-color: var(--accent); }
+button { min-height: 2.5rem; padding: 0 1.1rem; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+button:hover { background: #17543a; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 3px solid #e09f1f; outline-offset: 2px; }
+
+@media print {
+  body { background: none; }
+  main { max-width: none; padding: 0; }
+  main > :not(.result) { display: none; }
+  .result { padding: 0; border: 0; background: none; color: #000; }
+}
