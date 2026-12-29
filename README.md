@@ -9,3 +9,6 @@ Nuxt/Vue ohne Server; der Text verlässt den Browser nicht.
 - `npm run dev` – starten auf http://localhost:3000
 - `npm test` – Tests
 - `npm run generate` – statische Dateien nach `.output/public`
+
+Jeder Push auf `main` veröffentlicht die App über GitHub Pages:
+https://gumpertblubb.github.io/PfadiGeheimschriften/
