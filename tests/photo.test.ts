@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { binarize, estimateSkew } from '../app/utils/photo/binaryImage'
-import { cleanHahnenfuss, cleanQuadratgitter, looksLikeHahnenfuss, looksLikeQuadratgitter } from '../app/utils/photo/textCleanup'
+import { cleanHahnenfuss, cleanQuadratgitter, looksLikeHahnenfuss, looksLikeQuadratgitter, readBest } from '../app/utils/photo/textCleanup'
 import { readWinkelschrift } from '../app/utils/photo/winkelReader'
 import { winkelGlyph } from '../app/utils/winkelschrift'
 
@@ -95,6 +95,18 @@ describe('OCR-Text', () => {
   it('hält normalen Text nicht für Quadratgitter', () => {
     expect(looksLikeQuadratgitter('Ia Df Ii Ii Pp / Da', 'Pfadi', 'Pfadi')).toBe(true)
     expect(looksLikeQuadratgitter('Umlaute umwandeln und Satzzeichen', 'Pfadi', 'Pfadi')).toBe(false)
+  })
+  it('liest bei falsch langen Codes noch einmal', async () => {
+    const run = async (...texts: string[]) => {
+      let count = 0
+      const text = await readBest(texts.map(t => async () => (count++, t)), 3)
+      return [text, count]
+    }
+    expect(await run('021//211', '000')).toEqual(['021//211', 1])
+    expect(await run('021//1211', '021//211', '000')).toEqual(['021//211', 2])
+    expect(await run('021/21/211', '021/021/211')).toEqual(['021/021/211', 2])
+    // Fehlende Codes und gleich viele Fehler verdrängen die erste Lesung nicht
+    expect(await run('021//1211', '021', '021//2111')).toEqual(['021//1211', 3])
   })
   it('stellt verschluckte Abstände wieder her', () => {
     expect(cleanQuadratgitter('AfPpPaPaDa/FiIpPaDd\n')).toBe('Af Pp Pa Pa Da / Fi Ip Pa Dd')

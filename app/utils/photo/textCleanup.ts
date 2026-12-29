@@ -25,6 +25,30 @@ export function cleanQuadratgitter(text: string): string {
 }
 
 /**
+ * Liest erneut, solange Codes die falsche Länge haben, und liefert die Lesung mit den wenigsten davon.
+ * Welches Zeichen zu viel ist oder fehlt, lässt sich am Text allein nicht erkennen (1211 → 211 oder 121?).
+ */
+export async function readBest(readings: (() => Promise<string>)[], codeLength: number): Promise<string> {
+  let best = ''
+  let fewest = Infinity
+  let minLength = 0
+  for (const read of readings) {
+    const text = await read()
+    const codes = text.split(/[\s/]+/).filter(Boolean)
+    const wrong = codes.filter(code => code.length !== codeLength).length
+    const length = codes.join('').length
+    // Eine Lesung, der ganze Codes fehlen, ist keine Verbesserung
+    if (wrong < fewest && length >= minLength) {
+      if (fewest === Infinity) minLength = length - wrong
+      best = text
+      fewest = wrong
+    }
+    if (!fewest) break
+  }
+  return best
+}
+
+/**
  * Die OCR verschluckt Leerzeichen. Stehen zwischen den "/" überwiegend einzelne Codes, trennt "/" Buchstaben;
  * sonst trennt es Wörter, und die Codes werden wieder mit Leerzeichen gegliedert.
  */

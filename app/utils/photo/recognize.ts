@@ -1,6 +1,6 @@
 import { binarize, estimateSkew, removeClutter, type BinaryImage } from './binaryImage'
 import { readText } from './ocr'
-import { cleanHahnenfuss, cleanQuadratgitter, looksLikeHahnenfuss, looksLikeQuadratgitter } from './textCleanup'
+import { cleanHahnenfuss, cleanQuadratgitter, looksLikeHahnenfuss, looksLikeQuadratgitter, readBest } from './textCleanup'
 import { readWinkelschrift } from './winkelReader'
 
 export type PhotoCipher = 'hahnenfuss' | 'quadratgitter' | 'winkelschrift'
@@ -68,6 +68,16 @@ function toCleanCanvas({ width, height, data }: BinaryImage): HTMLCanvasElement 
   return canvas
 }
 
+function resize(source: HTMLCanvasElement, scale: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(source.width * scale)
+  canvas.height = Math.round(source.height * scale)
+  const context = canvas.getContext('2d')!
+  context.imageSmoothingQuality = 'high'
+  context.drawImage(source, 0, 0, canvas.width, canvas.height)
+  return canvas
+}
+
 /** Liefert undefined, wenn keine der Geheimschriften zu erkennen ist. */
 export async function recognizePhoto(source: HTMLCanvasElement, options: RecognizeOptions): Promise<PhotoResult | undefined> {
   const { keyX, keyY, langPath } = options
@@ -89,8 +99,11 @@ export async function recognizePhoto(source: HTMLCanvasElement, options: Recogni
     else if (looksLikeQuadratgitter(raw, keyX, keyY)) cipher = 'quadratgitter'
     else return undefined
   }
-  if (cipher === 'hahnenfuss') {
-    return { cipher, text: cleanHahnenfuss(await readText(clean, '012/', langPath)) }
-  }
-  return { cipher, text: cleanQuadratgitter(await readText(clean, `${keyX.toUpperCase()}${keyY.toLowerCase()}/`, langPath)) }
+  const [allowed, cleanText, codeLength] = cipher === 'hahnenfuss'
+    ? ['012/', cleanHahnenfuss, 3] as const
+    : [`${keyX.toUpperCase()}${keyY.toLowerCase()}/`, cleanQuadratgitter, 2] as const
+  // Lesefehler hängen stark von der Schriftgröße ab, daher hilft eine andere Größe
+  const readings = [1, 0.8, 0.6, 1.25].map(scale => async () =>
+    cleanText(await readText(scale === 1 ? clean : resize(clean, scale), allowed, langPath)))
+  return { cipher, text: await readBest(readings, codeLength) }
 }
