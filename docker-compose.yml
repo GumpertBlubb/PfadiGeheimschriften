@@ -1,0 +1,8 @@
+# Start: docker compose up -d --build   (oder in Portainer als Stack aus diesem Repository)
+services:
+  geheimschriften:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Nur IPv4; ohne Portfreigabe im Router nur im Heimnetz erreichbar
+      - "0.0.0.0:8081:80"
